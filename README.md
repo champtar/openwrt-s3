@@ -83,13 +83,37 @@ Rewrite `releases/A.B.C/packages` in `releases/packages-A.B` (replace the symlin
 
 ## Providers
 
+From 'OpenWrt download server improvements' email thread, we are looking at around:
+- 7 TiB of storage
+- 134 TiB of traffic a month on the origin (more than that on the CDN with caching)
+- 3B requests (on the CDN ??)
+
+-> we need free (or extremely cheap) egress and free requests (3B requests to CloudFlare R2 would cost ~1k per months
+
 OVH:
 - free egress
 - free requests
 - per bucket (soft) limits (https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-limitations):
   - PUT: 300 requests per second
   - GET: 900 requests per second
-- 1 AZ: 0,0070956 € (excl. VAT/GiB/month)
-- 3 AZ: 0,0139941 € (excl. VAT/GiB/month)
+- 1 AZ (SLA 99.9): 0,0070956 € (excl. VAT/GiB/month)
+- 3 AZ (SLA 99.99): 0,0139941 € (excl. VAT/GiB/month)
+- durability 11 nines
 
-Running the sync script a bunch of times (when it was still using HEAD for ~30min) and never got rate limited or an error
+Running the sync script a bunch of times (doing HEAD for ~30min each run) and never got rate limited or an error from OVH
+
+Backblaze:
+- free egress to fastly (else 3x what you store in the account per month)
+- free requests
+- per account 500 requests per second limit (https://www.backblaze.com/docs/cloud-storage-rate-limits)
+- 1 AZ (SLA 99.9): $0.00695/GB/month / $0.00746/GiB/month
+- durability 11 nines
+
+Hetzner:
+- egress 1 € / TB (first TB included)
+- free requests
+- no SLA
+- 1 AZ: 6,26 € (excl. VAT/TB/month) (1TB increments)
+- no durability claim
+- doesn't support x-amz-checksum-sha256
+
